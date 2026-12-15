@@ -90,3 +90,4 @@ the patch README.
 | [`261023-eMudhra`](261023-eMudhra) | Removes a withdrawn eMudhra root certificate from the CA trust store bundled in the EMQX release. |
 | [`261114-stale-shared-routes`](261114-stale-shared-routes) | Removes the shared subscription members of nodes that left the cluster or stay down, and stops dispatching messages to them, with routing schema v3. |
 | [`261117-kafka-noack-alias`](261117-kafka-noack-alias) | Stops growing memory use in Kafka and Confluent producer actions with acknowledgments disabled, on EMQX Enterprise 5.8.11 and 6.3.0–6.3.2. Includes Kubernetes installation and rollback instructions. |
+| [`261215-tdengine-pool`](261215-tdengine-pool) | Releases per-client HTTP pools when TDengine clients exit on EMQX Enterprise 5.8 through 6.3. Includes a guarded live load and a stale pool count for 5.10.3. |

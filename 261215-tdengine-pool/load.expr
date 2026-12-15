@@ -1,0 +1,22 @@
+(fun() ->
+    Allowed = #{
+        <<"D49C75E5AC1243EBFFE18934D68B96F0">> =>
+            <<"8061636786D4583CD69BA741923B1B1D50B4CF4D7D5A7BF8F2FFCD4BCEB36BE9">>,
+        <<"3A04B9698BEF8896CA9788523617FD13">> =>
+            <<"2E0246D231939C46308D713E3BC9D2D9DAD0227BBA9F7D1A63F74057512E4B91">>,
+        <<"11081610C0335FC67F7E1F4B3FA97CAF">> =>
+            <<"6DC1CBA0B76E41EC515206D31D074611F82ADF3413E93D35BF65851F7FC069BC">>,
+        <<"DD273FFB4298E55AD9674391EDFAA12C">> =>
+            <<"6BABD6BEECF4156902DB8466327C2BA7E3E7208875D6363B6DDB579FD2CB8D20">>
+    },
+    Original = binary:encode_hex(tdengine:module_info(md5)),
+    File = code:where_is_file("tdengine.beam"),
+    "patches" = filename:basename(filename:dirname(File)),
+    {ok, Beam} = file:read_file(File),
+    SHA256 = binary:encode_hex(crypto:hash(sha256, Beam)),
+    case {maps:find(Original, Allowed), erlang:check_old_code(tdengine)} of
+        {{ok, SHA256}, false} -> code:load_binary(tdengine, File, Beam);
+        {_, true} -> {error, old_code_present};
+        _ -> {error, incompatible_live_patch}
+    end
+end)().
