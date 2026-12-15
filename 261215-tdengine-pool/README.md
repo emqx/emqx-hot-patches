@@ -26,7 +26,9 @@ emqx eval '{emqx_release:version(),erlang:system_info(otp_release),
 | 5.8.0–5.8.5 | 26 | 0.1.7 | `61F48CCE554B985CE3AD54A6450555D9` | [5.8](5.8) | **Restart only** |
 | 5.8.6–5.8.12 | 26 | 0.1.9 | `D49C75E5AC1243EBFFE18934D68B96F0` | [5.8](5.8) | Restart or live load |
 | 5.9.0–5.9.4 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.9](5.9) | Restart or live load |
-| 5.10.0–5.10.6 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load. [5.10.3 instructions](#emqx-5103) |
+| 5.10.0–5.10.2 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load |
+| 5.10.3 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10.3](5.10.3) | Restart or live load |
+| 5.10.4–5.10.6 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load |
 | 6.0.0–6.0.5 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [6.0](6.0) | Restart or live load |
 | 6.1.0–6.1.6 | 28 | 0.1.10 | `11081610C0335FC67F7E1F4B3FA97CAF` | [6.1](6.1) | Restart or live load |
 | 6.2.0–6.2.4 | 28 | 0.1.10 | `11081610C0335FC67F7E1F4B3FA97CAF` | [6.2](6.2) | Restart or live load |
@@ -48,11 +50,11 @@ Test the relevant connection settings in staging before rollout.
 Work on one node at a time. Check capacity on the other nodes, restore TDengine connectivity
 and let queued writes drain before a planned restart. A restart can lose buffered messages.
 
-From this directory, set `PATCH` to the minor line in the table. The example uses Docker paths.
+From this directory, set `PATCH` to the patch directory in the table. The example uses Docker paths.
 For other packages see the [repository installation guide](../README.md#applying-a-patch).
 
 ```sh
-PATCH=5.10
+PATCH=5.10.3
 DEST=/opt/emqx/data/patches
 (cd "$PATCH" && sha256sum -c tdengine.beam.sha256) &&
   mkdir -p "$DEST" &&
@@ -66,34 +68,14 @@ If a restart must wait, use the live procedure below only on an eligible release
 
 ## EMQX 5.10.3
 
-Use the [5.10 build](5.10/tdengine.beam). It was compiled in the 5.10.3 image from driver
-0.1.10 and keeps that driver's client state layout. Do not substitute the 6.3 build.
-
-The [read-only counter](5.10/count-stale-5.10.3.expr) scans the local Hackney table and counts
-live pools with dead TDengine clients, grouped by connector. Run it before and after the
-restart. An empty map means the scan found no stale pools. Counts can change during a scan.
-
-```sh
-emqx eval "$(cat 5.10/count-stale-5.10.3.expr)"
-```
-
-For a live load after the copy, use the [5.10.3 loader](5.10/load-5.10.3.expr).
-It checks the release, OTP, bundled driver, loaded code, absence of old code, patch path
-and SHA-256 before loading. Run it once per node.
-
-```sh
-emqx eval "$(cat 5.10/load-5.10.3.expr)"
-```
-
-Expect the node name and `1DA20FC21A08ED42705617C8C83A5EBA`. If a check fails, stop and
-inspect the loaded module and the copied file before any restart. Do not bypass the checks.
-A live load leaves the current stale count unchanged.
+Use the [5.10.3 package](5.10.3/README.md) for its guarded loader and read-only stale pool
+counter. It contains the same binary as `5.10/`, built from driver 0.1.10 in the 5.10.3 image.
 
 ## Live load on other eligible releases
 
 Use this only for rows marked **Restart or live load**, after checking the original fingerprint
-and copying the verified file. On 5.10.3 use the dedicated loader above. The [loader](load.expr)
-checks that the file's SHA-256 matches the expected patch for the running module.
+and copying the verified file. On 5.10.3 follow the [dedicated instructions](5.10.3/README.md).
+The [loader](load.expr) checks that the file's SHA-256 matches the expected patch for the running module.
 
 ```sh
 emqx eval "$(cat load.expr)"
