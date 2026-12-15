@@ -1,9 +1,0 @@
-ets:foldl(fun
-    ({{Id = <<"connector:tdengine:", _/binary>>, Client}, Pool}, Counts)
-      when is_pid(Client), node(Client) =:= node(), is_pid(Pool), node(Pool) =:= node() ->
-        case not is_process_alive(Client) andalso is_process_alive(Pool) of
-            true -> maps:update_with(Id, fun(N) -> N + 1 end, 1, Counts);
-            false -> Counts
-        end;
-    (_, Counts) -> Counts
-end, #{}, hackney_pool).

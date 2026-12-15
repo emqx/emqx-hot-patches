@@ -26,9 +26,7 @@ emqx eval '{emqx_release:version(),erlang:system_info(otp_release),
 | 5.8.0–5.8.5 | 26 | 0.1.7 | `61F48CCE554B985CE3AD54A6450555D9` | [5.8](5.8) | **Restart only** |
 | 5.8.6–5.8.12 | 26 | 0.1.9 | `D49C75E5AC1243EBFFE18934D68B96F0` | [5.8](5.8) | Restart or live load |
 | 5.9.0–5.9.4 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.9](5.9) | Restart or live load |
-| 5.10.0–5.10.2 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load |
-| 5.10.3 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10.3](5.10.3) | Restart or live load |
-| 5.10.4–5.10.6 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load |
+| 5.10.0–5.10.6 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [5.10](5.10) | Restart or live load |
 | 6.0.0–6.0.5 | 27 | 0.1.10 | `3A04B9698BEF8896CA9788523617FD13` | [6.0](6.0) | Restart or live load |
 | 6.1.0–6.1.6 | 28 | 0.1.10 | `11081610C0335FC67F7E1F4B3FA97CAF` | [6.1](6.1) | Restart or live load |
 | 6.2.0–6.2.4 | 28 | 0.1.10 | `11081610C0335FC67F7E1F4B3FA97CAF` | [6.2](6.2) | Restart or live load |
@@ -54,7 +52,7 @@ From this directory, set `PATCH` to the patch directory in the table. The exampl
 For other packages see the [repository installation guide](../README.md#applying-a-patch).
 
 ```sh
-PATCH=5.10.3
+PATCH=5.10
 DEST=/opt/emqx/data/patches
 (cd "$PATCH" && sha256sum -c tdengine.beam.sha256) &&
   mkdir -p "$DEST" &&
@@ -66,16 +64,11 @@ Check that the copy succeeded. Keep the file on the persistent data volume or in
 part of deployment. Restart the node and [verify it](#verify-and-roll-back) before continuing.
 If a restart must wait, use the live procedure below only on an eligible release.
 
-## EMQX 5.10.3
-
-Use the [5.10.3 package](5.10.3/README.md) for its guarded loader and read-only stale pool
-counter. It contains the same binary as `5.10/`, built from driver 0.1.10 in the 5.10.3 image.
-
-## Live load on other eligible releases
+## Live load on eligible releases
 
 Use this only for rows marked **Restart or live load**, after checking the original fingerprint
-and copying the verified file. On 5.10.3 follow the [dedicated instructions](5.10.3/README.md).
-The [loader](load.expr) checks that the file's SHA-256 matches the expected patch for the running module.
+and copying the verified file. The [loader](load.expr) checks that the file's SHA-256 matches
+the expected patch for the running module.
 
 ```sh
 emqx eval "$(cat load.expr)"
